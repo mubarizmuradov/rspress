@@ -95,6 +95,28 @@ describe('checkLanguageParity', () => {
     );
   });
 
+  it('does not exclude paths that only contain an excluded name', async () => {
+    vol.fromJSON({
+      '/content/en/api/index.mdx': 'API',
+      '/content/en/guide/api/index.mdx': 'Guide API',
+      '/content/en/rest-api/index.mdx': 'REST API',
+      '/content/en/secret.md': 'Secret',
+      '/content/en/not-secret.md': 'Not secret',
+      '/content/zh/guide/index.mdx': '指南',
+      '/content/en/guide/index.mdx': 'Guide',
+    });
+
+    const error = await checkLanguageParity({
+      ...mockConfig,
+      languageParity: { exclude: ['api', 'secret.md'] },
+    }).catch((e: Error) => e.message);
+
+    expect(error).toContain('- zh/rest-api/index.mdx');
+    expect(error).toContain('- zh/not-secret.md');
+    expect(error).not.toContain('- zh/secret.md');
+    expect(error).not.toContain('/api/');
+  });
+
   it('throw error when include non-existent file', async () => {
     vol.fromJSON({
       '/content/en/docs/exists.md': 'English content',

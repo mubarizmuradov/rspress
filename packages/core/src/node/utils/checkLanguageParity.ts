@@ -56,12 +56,11 @@ async function collectModuleFiles(
     const files = await getAllMarkdownFilesFrom(langModuleDir);
     for (const file of files) {
       const relativePath = slash(path.relative(langDirPath, file));
-      // exclude may includes path and files
+      // exclude may includes path and files, only match whole path segments
       if (
-        excludedDirs.some(excludedDir => {
-          const isFilePath = /\.(md|mdx)$/.test(excludedDir);
-          return relativePath.includes(excludedDir + (isFilePath ? '' : '/'));
-        })
+        excludedDirs.some(excludedDir =>
+          `/${relativePath}/`.includes(`/${excludedDir}/`),
+        )
       )
         continue;
 
